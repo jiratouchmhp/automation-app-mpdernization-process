@@ -1,0 +1,40 @@
+# Example `assessment/target-profile.yaml` for a NEW target profile.
+# Copy into a project's `assessment/` folder and edit. Validates against
+# legacy-code-assessment/schemas/target-profile.schema.json.
+#
+# This example sketches a Java Spring Boot + Angular target. Replace every value
+# with your stack. See the reference profile's example at
+# legacy-code-assessment/templates/target-profile.yaml.
+
+profile_id: springboot-angular
+skill: springboot-angular-modernization
+app_name: TravelRequest            # <App> in <App>.Modern
+
+tiers:
+  frontend: Angular + Angular Material
+  backend: Spring Boot 3 (Java 21) + Spring Data JPA
+  auth: Microsoft Entra ID (OIDC) via spring-security-oauth2
+  data: Azure SQL Database (dialect preserved)
+  hosting: Azure Container Apps
+
+component_library: Angular Material
+output_layout: "springboot-angular: backend/ (Maven) + frontend/ (Angular CLI) + tests/ under <App>.Modern/"
+
+integration_targets:
+  auth: Microsoft Entra ID
+  email: Azure Communication Services Email
+  scheduler: Spring @Scheduled in a Container Apps job
+  reporting: Power BI paginated / embedded
+  webservice: typed HTTP client (Spring WebClient)
+  filesystem: Azure Blob Storage
+  cache: Azure Cache for Redis (Spring Cache)
+
+parity_tooling:
+  feature: Playwright (UI) / Spring Boot Test + MockMvc (API)
+  business_rule: JUnit 5
+  data_object: JUnit 5 schema/shape-equivalence
+  entity: JUnit 5 + Spring Data JPA test slice
+  integration: Spring Boot Test + Testcontainers
+
+overrides: {}
+open_questions: []

@@ -1,0 +1,99 @@
+# Extraction heuristics by legacy stack
+
+Where to look when extracting each artifact type. Patterns are written for the
+ASP.NET MVC/WebForms + LINQ-to-SQL + ExtJS family (the reference app's stack)
+but generalize to most legacy .NET line-of-business apps.
+
+## Domain entities (ENT)
+
+| Look in | Signal |
+|---|---|
+| `*.Model/`, `*.DAL/Model/` | POCO classes with `[DataContract]` / `[Serializable]`, properties matching DB columns |
+| `*.designer.cs` (LINQ-to-SQL) | `[Table(Name=...)]`, `[Column(...)]` attributes → entity + table + PK |
+| DB project / `CREATE TABLE` scripts | authoritative field types, FKs, defaults |
+| `Common/Enums.cs` | enum-typed fields on entities (status, category codes) |
+
+Tip: an entity often appears 3× (Model, DAL/Model, ViewModel). Treat the
+persisted one as the `ENT`; the ViewModel is a `DO`.
+
+## Data objects (DO)
+
+| Look in | Signal |
+|---|---|
+| `ViewModel/` | classes mirroring an entity but shaped for a screen/form |
+| Controller action signatures | parameters (request DTOs) and return types (response DTOs) |
+| `*Mapper*.cs` | `Dom→View` / `View→Dom` translation = a DO↔ENT mapping |
+| JS `Ext.encode(...)`, AJAX `data:` payloads | the real wire JSON shape |
+
+## Business rules (BR)
+
+| Look in | Signal |
+|---|---|
+| BLL `*Manager.cs` | the verbs: Create/Submit/Update/Approve/Reject = workflow + calculation |
+| `*ValidationManager*`, `ValidationDictionary` | validation rules (required/format/range/conditional) |
+| Controller action bodies | authorization checks, role-based branching |
+| Status/Progress enums + transitions | a state machine — enumerate every legal transition as a BR |
+| Stored procedures | set-based calculations, report logic, reminder selection criteria |
+| Client JS tab validators | client-side rules that must be re-asserted server-side |
+
+Highest-miss categories: **workflow state transitions** and **role-based
+visibility/authorization**. Enumerate these exhaustively.
+
+## Features (FEAT)
+
+| Look in | Signal |
+|---|---|
+| `Areas/*/Controllers/` + `Areas/*/Views/` | one feature cluster per area |
+| Menu/nav definitions (`header.menus.js`) | the user's mental model of features |
+| Multi-step wizard JS (`*.tab*.js`, `cardpanel.js`) | each step may be its own feature or a sub-scenario |
+| Grid + form pairs | list/search feature + detail/edit feature |
+
+## Integrations (INT)
+
+| Look in | Signal | Typical target |
+|---|---|---|
+| `*Security*.cs`, `DirectoryServices` | LDAP/AD auth, membership/role providers | Microsoft Entra ID (OIDC) |
+| `Utils/Email.cs`, `System.Net.Mail` | SMTP send | Azure Communication Services Email |
+| SQL Agent job scripts, `Process*Reminder*` procs | scheduled jobs | Azure Functions timer / Container Apps job |
+| `Reporting/`, `*.aspx` ReportViewer, SSRS | reports | Power BI Embedded / paginated reports |
+| `*ServiceReference*`, WSDL proxies | SOAP/web services | typed HttpClient / REST |
+| `Server.MapPath`, file read/write, attachments | filesystem | Azure Blob Storage |
+| `HttpRuntime.Cache`, in-memory cache | cache | Azure Cache for Redis |
+
+## Architecture (current → target)
+
+| Look in | Signal |
+|---|---|
+| Solution file (`*.sln`), project list | the layer/module decomposition and how it stacks |
+| `Global.asax(.cs)`, `App_Start/`, `*Bootstrapper*`, StructureMap registries | request pipeline, DI wiring, startup config |
+| `Web.config` `<system.web>` / `<modules>` / `<handlers>` | auth mode, session, HTTP modules, cross-cutting concerns |
+| `*Manager.cs` → repository → data-context call chains | how a request flows web → BLL → DAL → DB |
+| client shells (`*.aspx`) hosting JS frameworks | the client tier and how it talks to the server |
+
+Map each current layer to its target tier (React SPA / .NET 10 API / EF Core /
+Azure) and record the cross-cutting concern shifts (auth, ORM, validation, DI,
+logging, caching, config, jobs, reporting, storage), referencing the related
+`INT-###`.
+
+## Dependencies & libraries (DEP)
+
+| Look in | Signal | Typical target |
+|---|---|---|
+| `packages.config`, `*.csproj` `PackageReference` | NuGet dependencies + versions | NuGet on .NET 10 |
+| `Web.config` `<assemblies>`, `<httpHandlers>`, `<httpModules>` | framework + 3rd-party assemblies (ReportViewer, etc.) | host-level / Azure service |
+| `SharedBinaries/`, `packages/`, `bin/` | vendored / pinned libraries (log4net, Moq, SquishIt, StructureMap) | modern equivalent or drop |
+| client JS (`Scripts/`, vendored ExtJS / jQuery / Microsoft AJAX), `package.json` | front-end libraries | React + shadcn/ui + fetch/react-query |
+| license files (`*.License.txt`) | confirms a bundled third-party library is in use | — |
+
+Record one `DEP-###` per dependency with its modern replacement (or an explicit
+`drop` when the new stack subsumes it).
+
+## Corroborating evidence
+
+If present, cross-check extractions against:
+- `reports/Modernization-Analysis-Report_*.md` — risk register (R-##),
+  Cloud Maturity items (CM-##), container blockers (CB-##).
+- `reports/backlog/*.csv` — per-file findings that confirm hotspots.
+
+Use these to confirm you have not missed an integration or a high-complexity
+business-logic file, but the **source code is authoritative** over the reports.

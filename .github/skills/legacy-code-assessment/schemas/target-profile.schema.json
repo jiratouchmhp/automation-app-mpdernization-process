@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "target-profile.schema.json",
+  "title": "Active target profile",
+  "description": "The per-project selection of the modernization target. Written once by the legacy-assessment run and read by every downstream agent and skill so none of them assume a target stack.",
+  "type": "object",
+  "required": ["profile_id", "skill", "tiers"],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "description": "Stable id of the target profile (e.g. dotnet10-react). Use 'tbd' to assess before choosing a target.",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "skill": {
+      "type": "string",
+      "description": "The target-modernization skill that owns the legacy->modern mapping rules (e.g. dotnet10-react-modernization). Empty/omitted only when profile_id is 'tbd'."
+    },
+    "app_name": {
+      "type": "string",
+      "description": "Base name for the consolidated modern app folder, i.e. <App> in <App>.Modern (e.g. TravelRequest)."
+    },
+    "tiers": {
+      "type": "object",
+      "description": "Target technology per tier. When profile_id is 'tbd', use capability requirements (e.g. 'SPA framework', 'managed identity provider') instead of named products.",
+      "required": ["frontend", "backend", "auth", "data", "hosting"],
+      "properties": {
+        "frontend": { "type": "string" },
+        "backend": { "type": "string" },
+        "auth": { "type": "string" },
+        "data": { "type": "string" },
+        "hosting": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "component_library": {
+      "type": "string",
+      "description": "UI component library for the frontend tier (overridable by the user)."
+    },
+    "output_layout": {
+      "type": "string",
+      "description": "Reference to the output-layout convention the target skill declares (e.g. 'dotnet10-react: api/ + web/ + tests/ under <App>.Modern/')."
+    },
+    "integration_targets": {
+      "type": "object",
+      "description": "Map of integration type -> modern replacement hint, used to fill INT target_hints and the dependency mapping.",
+      "properties": {
+        "auth": { "type": "string" },
+        "email": { "type": "string" },
+        "scheduler": { "type": "string" },
+        "reporting": { "type": "string" },
+        "webservice": { "type": "string" },
+        "filesystem": { "type": "string" },
+        "cache": { "type": "string" },
+        "other": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "parity_tooling": {
+      "type": "object",
+      "description": "Test frameworks used for parity tests, keyed by assessed item type.",
+      "properties": {
+        "feature": { "type": "string" },
+        "business_rule": { "type": "string" },
+        "data_object": { "type": "string" },
+        "entity": { "type": "string" },
+        "integration": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "overrides": {
+      "type": "object",
+      "description": "Free-form per-project overrides applied on top of the target skill's defaults.",
+      "additionalProperties": true
+    },
+    "open_questions": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

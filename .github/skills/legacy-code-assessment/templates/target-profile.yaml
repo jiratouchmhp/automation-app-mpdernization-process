@@ -1,0 +1,43 @@
+# Active target profile for the modernization program.
+# Written once by the legacy-assessment run; read by every downstream agent and
+# skill so none of them assume a target stack. Validates against
+# schemas/target-profile.schema.json.
+#
+# This example shows the reference `dotnet10-react` profile. For a different
+# target, set `profile_id` / `skill` to the target-modernization skill you are
+# using (author new ones with the `target-profile-authoring` skill). To assess
+# before choosing a target, set `profile_id: tbd` and express tiers as
+# capability requirements.
+
+profile_id: dotnet10-react
+skill: dotnet10-react-modernization
+app_name: TravelRequest            # <App> in <App>.Modern
+
+tiers:
+  frontend: React (TypeScript) + Tailwind CSS
+  backend: .NET 10 Web API (minimal/controller APIs) + EF Core
+  auth: Microsoft Entra ID (OpenID Connect / OAuth 2.0)
+  data: Azure SQL Database (dialect preserved)
+  hosting: Azure (App Service or Container Apps — see azure-target-deployment)
+
+component_library: shadcn/ui
+output_layout: "dotnet10-react: api/ + web/ + tests/ co-located under <App>.Modern/"
+
+integration_targets:
+  auth: Microsoft Entra ID
+  email: Azure Communication Services Email
+  scheduler: Azure Functions (timer) / Container Apps jobs
+  reporting: Power BI paginated / embedded
+  webservice: typed HTTP client / minimal API
+  filesystem: Azure Blob Storage
+  cache: Azure Cache for Redis
+
+parity_tooling:
+  feature: Playwright (UI) / xUnit + WebApplicationFactory (API)
+  business_rule: xUnit
+  data_object: xUnit schema/shape-equivalence
+  entity: xUnit + EF Core
+  integration: xUnit integration / azure-validate
+
+overrides: {}
+open_questions: []
